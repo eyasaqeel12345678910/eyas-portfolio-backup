@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <script>
+      (function() {
+        // Allow setting window.fetch for browser extensions and test executors
+        try {
+          var realFetch = window.fetch ? window.fetch.bind(window) : null;
+          var currentFetch = realFetch;
+          Object.defineProperty(window, 'fetch', {
+            configurable: true,
+            enumerable: true,
+            get: function() {
+              return currentFetch;
+            },
+            set: function(fn) {
+              currentFetch = fn;
+            }
+          });
+        } catch (e) {}
+
+        // Suppress extension-specific uncaught errors from bubbling
+        var prevOnError = window.onerror;
+        window.onerror = function(message, source, lineno, colno, error) {
+          if (
+            (typeof message === 'string' && message.indexOf('Cannot set property fetch') !== -1) ||
+            (typeof source === 'string' && source.indexOf('chrome-extension://') !== -1)
+          ) {
+            return true;
+          }
+          if (prevOnError) {
+            return prevOnError.apply(this, arguments);
+          }
+          return false;
+        };
+
+        window.addEventListener('error', function(event) {
+          if (
+            (event.message && event.message.indexOf('Cannot set property fetch') !== -1) ||
+            (event.filename && event.filename.indexOf('chrome-extension://') !== -1)
+          ) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+          }
+        }, true);
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eyas Aqeel — Portfolio Preview</title>
+    <meta name="description" content="Premium bilingual creative portfolio of Eyas Aqeel, Saudi visual designer, 3D artist, video editor and photographer." />
+    <meta property="og:title" content="Eyas Aqeel — Portfolio Preview" />
+    <meta property="og:description" content="Premium bilingual creative portfolio of Eyas Aqeel, Saudi visual designer, 3D artist, video editor and photographer." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-[#07143e] text-slate-900 antialiased selection:bg-cyan-300 selection:text-slate-900">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
